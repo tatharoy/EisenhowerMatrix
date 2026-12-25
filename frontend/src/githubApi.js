@@ -1,6 +1,6 @@
 // GitHub REST API adapter for iOS/Capacitor mode.
 // Replaces the localhost:4000 Express backend when running as a native app.
-// All task data is read from and written to github.com/tatharoy/TasksAndSchedule
+// All task data is read from and written to github.com/tatharoy/MyTasksAndSchedules
 // (or whatever repo the user configures on first launch).
 
 const CFG_KEY = "gh_cfg";
@@ -93,6 +93,15 @@ async function ghPut(cfg, filePath, content, sha, message) {
   return res.json();
 }
 
+// tasks.json is { tasks: [...] } -- the same shape the desktop backend writes.
+// A bare array is still accepted on read.
+function taskList(content) {
+  if (Array.isArray(content)) return content;
+  if (Array.isArray(content?.tasks)) return content.tasks;
+  // Never treat an unrecognized file as empty -- the next save would wipe it.
+  throw new Error("tasks.json is not in a recognized format");
+}
+
 // --- mutation helpers with conflict retry ---
 // On a 409 (stale SHA) the transform is re-applied to the freshly fetched data,
 // which correctly merges concurrent edits because all transforms are ID-based.
@@ -100,9 +109,9 @@ async function ghPut(cfg, filePath, content, sha, message) {
 async function mutateTasks(transformFn, commitMsg, retries = 1) {
   const cfg = getGithubConfig();
   const { content: tasks, sha } = await ghGet(cfg, "tasks.json");
-  const newTasks = transformFn(Array.isArray(tasks) ? tasks : []);
+  const newTasks = transformFn(taskList(tasks));
   try {
-    await ghPut(cfg, "tasks.json", newTasks, sha, commitMsg);
+    await ghPut(cfg, "tasks.json", { tasks: newTasks }, sha, commitMsg);
     return newTasks;
   } catch (err) {
     if (err.status === 409 && retries > 0) {
@@ -132,9 +141,7 @@ async function mutateMetadata(transformFn, commitMsg, retries = 1) {
 export const githubApi = {
   list() {
     const cfg = getGithubConfig();
-    return ghGet(cfg, "tasks.json").then(({ content }) =>
-      Array.isArray(content) ? content : []
-    );
+    return ghGet(cfg, "tasks.json").then(({ content }) => taskList(content));
   },
 
   create({ title, notes, tagId, dueDate, recurrence, isFollowUp }) {
@@ -163,8 +170,13 @@ export const githubApi = {
   },
 
   update(id, patch) {
+    // Mirror the backend: completedAt follows the completed flag.
+    const full =
+      patch.completed === undefined
+        ? patch
+        : { ...patch, completedAt: patch.completed ? new Date().toISOString() : null };
     return mutateTasks(
-      (tasks) => tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+      (tasks) => tasks.map((t) => (t.id === id ? { ...t, ...full } : t)),
       `Update task`
     ).then((tasks) => tasks.find((t) => t.id === id));
   },
@@ -177,7 +189,7 @@ export const githubApi = {
   },
 
   addFollowUpComment(id, comment) {
-    const entry = { text: comment, createdAt: new Date().toISOString() };
+    const entry = { comment, at: new Date().toISOString() };
     return mutateTasks(
       (tasks) =>
         tasks.map((t) =>
@@ -211,7 +223,7 @@ export const githubApi = {
   getConfig() {
     const cfg = getGithubConfig();
     const owner = cfg?.repoOwner || "tatharoy";
-    const repo = cfg?.repoName || "TasksAndSchedule";
+    const repo = cfg?.repoName || "MyTasksAndSchedules";
     return Promise.resolve({
       useExternalSync: false,
       externalFolder: null,

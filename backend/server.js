@@ -110,6 +110,10 @@ const gitScheduler = createGitSyncScheduler(() => {
 function maybeSyncGit() {
   gitScheduler.schedule();
 }
+// Pull changes made on other devices: once at startup, then every minute.
+// Does nothing unless git sync is turned on.
+gitScheduler.syncNow();
+setInterval(() => gitScheduler.syncNow(), 60 * 1000);
 
 // Archiving: completed one-off tasks older than configStore's
 // archiveAfterDays move out of tasks.json into archive_tasks.json, right

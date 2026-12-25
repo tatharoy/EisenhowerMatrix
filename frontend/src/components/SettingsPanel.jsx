@@ -116,7 +116,7 @@ export default function SettingsPanel({ config, onSave }) {
                         checked={syncMethod === "git"}
                         onChange={() => setSyncMethod("git")}
                       />
-                      Git repository (e.g. GitHub) — auto commit &amp; push
+                      Git repository (e.g. GitHub) — auto sync
                     </label>
                   </div>
 
@@ -132,10 +132,9 @@ export default function SettingsPanel({ config, onSave }) {
                     <div className="settings-note">
                       This folder must already be a git repository with push
                       access working with no prompts (SSH key or a credential
-                      helper) — the app only runs <code>git add</code>,{" "}
-                      <code>commit</code>, and <code>push</code> automatically, a
-                      few seconds after your last change. It never touches
-                      credentials or creates the repo for you.
+                      helper). The app commits and pushes a few seconds after
+                      your last change, and pulls at startup and every minute.
+                      It never touches credentials or creates the repo for you.
                       {config.externalFolder === externalFolder && (
                         <div style={{ marginTop: 6 }}>
                           {config.gitRepoDetected

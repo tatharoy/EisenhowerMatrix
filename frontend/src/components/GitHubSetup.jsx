@@ -4,7 +4,7 @@ import { githubApi, saveGithubConfig } from "../githubApi.js";
 export default function GitHubSetup({ onComplete }) {
   const [token, setToken] = useState("");
   const [repoOwner, setRepoOwner] = useState("tatharoy");
-  const [repoName, setRepoName] = useState("TasksAndSchedule");
+  const [repoName, setRepoName] = useState("MyTasksAndSchedules");
   const [branch, setBranch] = useState("main");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -19,7 +19,7 @@ export default function GitHubSetup({ onComplete }) {
     const cfg = {
       token: token.trim(),
       repoOwner: repoOwner.trim() || "tatharoy",
-      repoName: repoName.trim() || "TasksAndSchedule",
+      repoName: repoName.trim() || "MyTasksAndSchedules",
       branch: branch.trim() || "main",
     };
     saveGithubConfig(cfg);

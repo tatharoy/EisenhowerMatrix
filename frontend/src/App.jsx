@@ -57,6 +57,35 @@ export default function App() {
       });
   }, []);
 
+  // Pick up changes made elsewhere (another device, synced in by git or
+  // GitHub): re-read every 30s and when the app comes back to the foreground.
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  useEffect(() => {
+    if (needsSetup) return;
+    async function refresh() {
+      if (document.visibilityState === "hidden") return;
+      const before = tasksRef.current;
+      try {
+        const [taskList, meta] = await Promise.all([api.list(), api.getMetadata()]);
+        // Skip if the user changed something while this request was in flight.
+        if (tasksRef.current !== before) return;
+        setTasks(taskList);
+        setTitle(meta.title);
+        setTags(meta.tags);
+        setError(null);
+      } catch {
+        // Keep what's on screen; the next refresh will try again.
+      }
+    }
+    const id = setInterval(refresh, 30 * 1000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [needsSetup]);
+
   // Refresh "now" periodically so due-today/overdue status and recurring
   // resets stay correct if the app is left open across midnight, without
   // needing a page reload.

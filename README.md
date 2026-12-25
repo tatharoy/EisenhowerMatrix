@@ -108,8 +108,8 @@ the exact same backend and frontend code (no logic rewrite), wrapped so it:
   replacing the `start-hidden.vbs`/Startup-folder trick and the `launchd`
   plist instructions above entirely
 - Stores its data in the OS's standard per-user app-data folder (Windows
-  `%APPDATA%\Tatha's Schedule\`, macOS `~/Library/Application
-  Support/Tatha's Schedule/`) instead of inside the install directory --
+  `%APPDATA%\Eisenhower Matrix\`, macOS `~/Library/Application
+  Support/Eisenhower Matrix/`) instead of inside the install directory --
   this also means `config.json` now survives reinstalling/updating the app
   automatically, without the manual copy-out-and-back-in step needed with
   the zip-based version
@@ -122,17 +122,46 @@ cd ../backend && npm install                   # backend deps
 cd ../electron && npm install                  # electron + electron-builder
 
 npm run start      # run it locally first, to make sure it works
-npm run dist:win    # -> electron/dist/Tatha's Schedule Setup <version>.exe
+npm run dist:win    # -> electron/dist/Eisenhower Matrix Setup <version>.exe
 npm run dist:mac    # -> electron/dist/*.dmg (must be run ON a Mac -- see below)
 ```
 
 ### Windows
 
-Built and verified here -- `npm run dist:win` produces a real NSIS
-installer (`Tatha's Schedule Setup 1.1.0.exe`). It's **unsigned**, so
-Windows SmartScreen will show an "unknown publisher" warning on first run
--- click "More info" -> "Run anyway". Signing needs a paid code-signing
-certificate; not set up here since this is for personal use.
+`npm run dist:win` produces an NSIS installer
+(`Eisenhower Matrix Setup <version>.exe`); building it has been verified on
+Windows 11. It's **unsigned**, so Windows SmartScreen will show an "unknown
+publisher" warning on first run -- click "More info" -> "Run anyway".
+Signing needs a paid code-signing certificate; not set up here since this is
+for personal use.
+
+#### If `npm run dist:win` fails on Windows
+
+**"Cannot create symbolic link : A required privilege is not held by the
+client"** -- electron-builder downloads a `winCodeSign` toolkit containing
+two macOS symlinks, which a normal Windows account can't create. Either turn
+on Developer Mode (search "developer settings" in the Start menu) and build
+again, or, after one failed build, unpack the already-downloaded archive
+yourself without the macOS files (no admin rights needed). In PowerShell,
+from the `electron` folder:
+
+```powershell
+$cache = "$env:LOCALAPPDATA\electron-builder\Cache\winCodeSign"
+$archive = (Get-ChildItem "$cache\*.7z" | Select-Object -First 1).FullName
+.\node_modules\7zip-bin\win\x64\7za.exe x $archive "-o$cache\winCodeSign-2.6.0" "-xr!darwin"
+npm run dist:win
+```
+
+**"app.asar: The process cannot access the file because it is being used by
+another process"** -- something is holding the previous build output open.
+Close the installed or unpacked app, and any editor or tool that has this
+project open (the Claude desktop app has been seen to do this; quit it from
+the system tray too), then build again. To build without closing anything,
+send the output to a different folder:
+
+```powershell
+npx electron-builder --win "-c.directories.output=$env:TEMP\eisenhower-dist"
+```
 
 ### Voice input in the desktop app
 
@@ -206,7 +235,7 @@ own `backend/data/tasks.json` / `metadata.json`, created fresh on first run)
 -- nothing is shared between copies of the app.
 
 > **Prefer no Node.js prerequisite at all?** Send the installer from
-> "Desktop app" above instead (`Tatha's Schedule Setup 1.0.0.exe` for
+> "Desktop app" above instead (`Eisenhower Matrix Setup <version>.exe` for
 > Windows) -- it bundles everything, so the recipient just runs the
 > installer with nothing else to set up first.
 
@@ -229,7 +258,7 @@ eisenhower/
     repository.js       FileRepository for tasks.json
     metadataStore.js     MetadataStore for metadata.json (title + tags)
     configStore.js        ConfigStore for config.json (external sync flag)
-    gitSync.js              Debounced git add/commit/push for the "git" sync method
+    gitSync.js              git commit/pull/push for the "git" sync method
     archiver.js               Moves old completed tasks into archive_tasks.json
     data/                 tasks.json, metadata.json, .server.pid
   frontend/
@@ -335,11 +364,17 @@ the cloud part in the background, entirely outside this app.
 ### Method 2: Git repository (e.g. GitHub)
 
 GitHub doesn't have a background client that silently uploads file changes
-the way Google Drive/OneDrive do -- git requires an explicit commit and
-push. So this method makes the app do that part itself: a few seconds after
-your last change settles, it runs `git add -A`, `git commit`, and
-`git push` in that folder automatically (multiple rapid edits collapse into
-one commit rather than spamming your history).
+the way Google Drive/OneDrive do -- git requires explicit commits, pulls and
+pushes. So this method makes the app do that part itself: a few seconds after
+your last change settles it commits, pulls and pushes in that folder (multiple
+rapid edits collapse into one commit). It also pulls at startup and once a
+minute, and the open page re-reads the data every 30 seconds, so changes from
+another device show up on their own.
+
+When both sides changed, `tasks.json`, `archive_tasks.json` and
+`metadata.json` are merged by task and tag id rather than line by line. If the
+same field of the same task changed on both, the computer doing the merge
+wins.
 
 **This assumes a precursor you set up yourself** -- the app never manages
 git credentials or repository setup:
@@ -353,12 +388,11 @@ git credentials or repository setup:
   you have some visibility even though this runs silently in the
   background -- important if you've set the app to launch hidden at startup,
   since there's no console window to watch in that case.
-- If a push fails (bad credentials, no network, merge conflict from editing
-  the same repo elsewhere), your task is still saved locally right away --
-  only the push to GitHub is affected, and it'll retry on the next change.
-  This app does not resolve git conflicts for you; if you edit the same repo
-  from two places, you may need to resolve that by hand with normal git
-  commands.
+- If a sync fails (bad credentials, no network), your task is still saved
+  locally right away, and the next run retries.
+- A conflict in any other file in that folder is not resolved for you. The app
+  cancels the merge, reports it, and waits for you to resolve it with normal
+  git commands.
 
 ### Common to both methods
 

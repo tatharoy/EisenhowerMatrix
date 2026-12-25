@@ -32,7 +32,9 @@ class FileRepository {
 
   _read() {
     try {
-      return JSON.parse(fs.readFileSync(this.dbFile, "utf-8"));
+      const data = JSON.parse(fs.readFileSync(this.dbFile, "utf-8"));
+      // Accept a bare array too (older iOS builds wrote that shape).
+      return Array.isArray(data) ? { tasks: data } : data;
     } catch {
       return { tasks: [] };
     }
