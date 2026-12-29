@@ -61,13 +61,28 @@ if (!gotLock) {
       : path.join(__dirname, "..", "backend", "server.js");
   }
 
+  let server = null;
+
   function startServer() {
     // Same OS process as Electron's main process -- this just runs the
     // existing Express app in place. No child process, no IPC needed; the
     // React frontend keeps talking to it over plain http://localhost fetch
     // calls exactly as it does outside Electron.
-    require(backendEntryPath());
+    server = require(backendEntryPath());
   }
+
+  // Git sync waits a few seconds after an edit, so quitting right after one
+  // would leave it unpushed until the next launch. Sync once more first, but
+  // never hold up quitting for more than 10 seconds (e.g. when offline).
+  let flushed = false;
+  app.on("before-quit", (event) => {
+    if (flushed || !server) return;
+    event.preventDefault();
+    Promise.race([server.flushSync(), new Promise((r) => setTimeout(r, 10000))]).finally(() => {
+      flushed = true;
+      app.quit();
+    });
+  });
 
   // The server needs a brief moment to start listening. Rather than change
   // server.js's control flow to signal readiness, just retry the load --
@@ -161,7 +176,7 @@ if (!gotLock) {
     // Cross-platform "launch at login" -- replaces the start-hidden.vbs /
     // Startup-folder approach (Windows) and the launchd plist instructions
     // (macOS) used by the standalone, non-Electron version.
-    app.setLoginItemSettings({ openAtLogin: true });
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true });
 
     app.on("activate", showOrCreateWindow);
   });

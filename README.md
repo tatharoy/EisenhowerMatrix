@@ -108,8 +108,8 @@ the exact same backend and frontend code (no logic rewrite), wrapped so it:
   replacing the `start-hidden.vbs`/Startup-folder trick and the `launchd`
   plist instructions above entirely
 - Stores its data in the OS's standard per-user app-data folder (Windows
-  `%APPDATA%\Eisenhower Matrix\`, macOS `~/Library/Application
-  Support/Eisenhower Matrix/`) instead of inside the install directory --
+  `%APPDATA%\`, macOS `~/Library/Application Support/`; on macOS the folder is
+  `eisenhower-matrix-desktop`) instead of inside the install directory --
   this also means `config.json` now survives reinstalling/updating the app
   automatically, without the manual copy-out-and-back-in step needed with
   the zip-based version
@@ -193,18 +193,26 @@ sudo ln -sf /usr/lib/wine/wine64 /usr/local/bin/wine
 ```
 Building directly on Windows doesn't need any of this.
 
-### macOS -- not yet verified
+### macOS
 
-The `mac` build target is configured (`electron/package.json`), but I
-can't actually produce or test a `.dmg` from this Linux environment --
-Apple's notarization tooling and proper `.icns`/code-signing steps are
-Mac-only. Building it requires running `npm run dist:mac` **on an actual
-Mac** with Node installed. Since we're going unsigned for now, expect a
-Gatekeeper block on first launch ("app is damaged" or "unidentified
-developer") -- right-click the `.app` -> Open, or allow it via System
-Settings -> Privacy & Security, to bypass it. A paid Apple Developer
-account ($99/yr) removes this warning if you later want to hand the app to
-someone else.
+Built and run on an Intel Mac (macOS 26). The build is for the Mac's own
+processor type. It needs Node 18 or newer.
+
+1. Clone your data repo, e.g. into `~/code/MyTasksAndSchedules`. For a private
+   repo, use a fine-grained token with **Contents: Read and write** as the
+   password; macOS keeps it in Keychain.
+2. Build with the commands above, then open
+   `electron/dist/Eisenhower Matrix-<version>.dmg` and drag the app to
+   Applications.
+3. In the app's Settings, turn on external sync, choose the git method, enter
+   the full path of the data folder, and restart the app.
+
+The app pulls at startup and once a minute, pushes a few seconds after an edit,
+and pushes once more when it quits. It starts at login.
+
+Signing is turned off (`"identity": null`). An app you build yourself opens
+normally; a copy downloaded on another Mac is blocked by Gatekeeper until you
+allow it in **System Settings -> Privacy & Security**.
 
 ### What's not carried over from the standalone version
 

@@ -114,11 +114,11 @@ npm run dist:mac                                # must be run ON a real Mac, unv
   sudo apt-get install --no-install-recommends wine64 wine32:i386
   sudo ln -sf /usr/lib/wine/wine64 /usr/local/bin/wine
   ```
-- **macOS build is configured but never actually produced or tested** --
-  `electron/package.json`'s `mac` target exists, but `npm run dist:mac`
-  needs to be run on a real Mac (Apple's notarization tooling is Mac-only).
-  Unsigned is fine for now per the user's explicit choice; expect a
-  Gatekeeper warning there (right-click -> Open bypasses it).
+- **macOS build works** (verified on an Intel Mac, macOS 26). Signing is off
+  (`mac.identity: null`). userData is
+  `~/Library/Application Support/eisenhower-matrix-desktop/`.
+- **iOS app** builds and runs in the Simulator. After web changes, run
+  `npm run build && npx cap sync ios` in `frontend/`.
 
 ## One known minor quirk, not a bug
 

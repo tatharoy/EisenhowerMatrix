@@ -30,7 +30,7 @@ export default function GitHubSetup({ onComplete }) {
       saveGithubConfig(null);
       setError(
         err.status === 401
-          ? "Token rejected (401). Make sure it has the `repo` scope."
+          ? "Token rejected (401). It may be mistyped or expired."
           : err.status === 404
           ? `Repo not found: ${cfg.repoOwner}/${cfg.repoName}`
           : err.message || "Could not connect to GitHub."
@@ -57,12 +57,13 @@ export default function GitHubSetup({ onComplete }) {
             style={styles.input}
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            placeholder="ghp_…"
+            placeholder="github_pat_…"
             autoCapitalize="none"
             autoCorrect="off"
           />
           <span style={styles.hint}>
-            Create one at github.com/settings/tokens with <code>repo</code> scope
+            Create a fine-grained token at github.com/settings/personal-access-tokens
+            for this repo only, with <strong>Contents: Read and write</strong>
           </span>
         </label>
 

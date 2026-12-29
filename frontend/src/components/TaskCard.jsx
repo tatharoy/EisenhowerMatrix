@@ -153,7 +153,15 @@ export default function TaskCard({
   }
 
   return (
-    <div className={cardClass} draggable onDragStart={onDragStart}>
+    <div
+      className={cardClass}
+      draggable
+      onDragStart={(e) => {
+        // iOS cancels a drag that carries no data.
+        e.dataTransfer.setData("text/plain", task.id);
+        onDragStart(e);
+      }}
+    >
       <span className="grip" aria-hidden="true">
         <GripIcon />
       </span>

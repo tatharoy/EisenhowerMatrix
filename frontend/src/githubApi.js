@@ -47,7 +47,10 @@ function fromBase64(b64) {
 
 async function ghGet(cfg, filePath) {
   const url = `https://api.github.com/repos/${cfg.repoOwner}/${cfg.repoName}/contents/${filePath}`;
-  const res = await fetch(url, {
+  const res = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch || "main")}`, {
+    // GitHub marks responses cacheable; a cached copy would show old tasks and
+    // carry an old sha, which makes the next save fail.
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${cfg.token}`,
       Accept: "application/vnd.github+json",

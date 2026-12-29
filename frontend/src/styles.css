@@ -51,6 +51,22 @@ body {
   max-width: 1080px;
   margin: 0 auto;
   padding: 28px 20px 60px;
+  /* Keep clear of the iPhone status bar and home indicator (0 elsewhere). */
+  padding-top: calc(28px + env(safe-area-inset-top));
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+
+/* Solid strip behind the iPhone status bar so scrolled content doesn't show
+   through it. Zero height where there is no inset. */
+.app::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 1000;
 }
 
 header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
@@ -595,6 +611,10 @@ header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
   padding: 8px 10px;
   cursor: grab;
   position: relative;
+  /* On touch screens a long press should drag the card, not select its text. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .card:active { cursor: grabbing; }
 .card.due-today { border-left: 3px solid var(--due-today); }
@@ -893,6 +913,7 @@ header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
 }
 
 @media (max-width: 640px) {
-  .axis-top, .matrix { grid-template-columns: 1fr 1fr; }
-  .axis-side { display: none; }
+  /* Two columns are too narrow on a phone: stack the quadrants. */
+  .matrix { grid-template-columns: minmax(0, 1fr); }
+  .axis-top, .axis-side { display: none; }
 }

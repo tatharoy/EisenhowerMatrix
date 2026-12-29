@@ -5,8 +5,8 @@ The iOS app is the same React frontend wrapped with
 `tasks.json` and `metadata.json` in your data repo
 (`tatharoy/MyTasksAndSchedules`) through the GitHub API.
 
-These steps were checked against the project files, but the iOS build has not
-been run as part of writing this guide.
+The app has been built and run in the iOS Simulator (Xcode 26.5). Installing on
+a physical iPhone has not been tried yet.
 
 ## What you need
 
@@ -47,6 +47,8 @@ The app needs a token to reach that repo.
 ```bash
 brew install node cocoapods
 ```
+
+Node must be 18 or newer (`node -v`).
 
 ## Part 4: Get the code and build it
 
@@ -105,14 +107,15 @@ On the first launch, fill in the setup screen:
 | Repo name | `MyTasksAndSchedules` |
 | Branch | `main` |
 
-Tap **Connect & Sync**. The screen mentions the `repo` scope; the narrower token
-from Part 2 is enough.
+Tap **Connect & Sync**.
 
 Then add a test task and check that a commit appears in the data repo on GitHub.
 
-## How syncing with the Windows app works
+To move a task between boxes, press and hold it, then drag.
 
-The phone commits each change straight to GitHub. The Windows app, with git
+## How syncing with the Windows and Mac apps works
+
+The phone commits each change straight to GitHub. The desktop app, with git
 sync turned on, pulls at startup and once a minute, merging changes made on
 both sides. An open screen on either device refreshes every 30 seconds.
 

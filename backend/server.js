@@ -472,6 +472,9 @@ if (fs.existsSync(FRONTEND_DIST)) {
   );
 }
 
+// Lets the Electron wrapper push pending changes before the app quits.
+module.exports = { flushSync: () => gitScheduler.syncNow() };
+
 app.listen(PORT, () => {
   const url = `http://localhost:${PORT}`;
   console.log(`Tatha's Schedule running at ${url}`);

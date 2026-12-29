@@ -34,6 +34,7 @@
       "createStartMenuShortcut": true
     },
     "mac": {
+      "identity": null,
       "target": ["dmg"],
       "icon": "assets/icon.png",
       "category": "public.app-category.productivity"
