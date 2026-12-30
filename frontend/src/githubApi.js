@@ -1,9 +1,19 @@
+import { registerPlugin } from "@capacitor/core";
+
+const SiriBridge = registerPlugin("SiriBridge");
+
 // GitHub REST API adapter for iOS/Capacitor mode.
 // Replaces the localhost:4000 Express backend when running as a native app.
 // All task data is read from and written to github.com/tatharoy/MyTasksAndSchedules
 // (or whatever repo the user configures on first launch).
 
 const CFG_KEY = "gh_cfg";
+
+// Siri actions run natively, so they need their own copy of the settings.
+function shareWithSiri(cfg) {
+  if (!window.Capacitor?.isNativePlatform?.()) return;
+  SiriBridge.setConfig(cfg || {}).catch((err) => console.warn("siri:", err.message));
+}
 
 export function getGithubConfig() {
   try {
@@ -20,12 +30,16 @@ export function saveGithubConfig(cfg) {
   } else {
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
   }
+  shareWithSiri(cfg);
 }
 
 export function isGithubConfigured() {
   const c = getGithubConfig();
   return !!(c && c.token && c.repoOwner && c.repoName);
 }
+
+// Covers settings saved before Siri support existed.
+if (typeof window !== "undefined" && getGithubConfig()) shareWithSiri(getGithubConfig());
 
 // --- base64 helpers (TextEncoder handles full unicode) ---
 

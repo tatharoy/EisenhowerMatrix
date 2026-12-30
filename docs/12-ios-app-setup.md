@@ -113,6 +113,18 @@ Then add a test task and check that a commit appears in the data repo on GitHub.
 
 To move a task between boxes, press and hold it, then drag.
 
+## Notifications
+
+Open Settings (the gear), tick **Notify me when tasks are due**, and allow
+notifications when iOS asks. Tasks with a due date or a repeat day alert at the
+**Alert time** you set; daily tasks with their own times alert at those times.
+
+The phone schedules the alerts itself, at most 60 ahead. Changes made on your
+computer are picked up the next time you open the app.
+
+If the build fails on a missing `CapacitorLocalNotifications`, run
+`pod install` in `frontend/ios/App`.
+
 ## How syncing with the Windows and Mac apps works
 
 The phone commits each change straight to GitHub. The desktop app, with git
@@ -152,6 +164,30 @@ To add tasks by voice for now, use the microphone on the iOS keyboard. Don't
 rely on the in-app mic button: the iOS project declares no microphone or speech
 permission.
 
-## Later: Siri Shortcuts
+## Siri
 
-Not built yet. The plan is to add tasks by saying a phrase to Siri.
+Needs iOS 16 or later. Open the app once after connecting it to GitHub, then
+say:
+
+| Say | Then Siri asks |
+|---|---|
+| "Add a task in Eisenhower Matrix" | the title |
+| "Complete a task in Eisenhower Matrix" | which task |
+| "Move a task in Eisenhower Matrix" | which task, which box |
+| "Set a due date in Eisenhower Matrix" | which task, what date |
+| "Add a follow up in Eisenhower Matrix" | which task, the note |
+| "Rename a task in Eisenhower Matrix" | which task, the new title |
+
+You can say **EM** in place of "Eisenhower Matrix", for example "Add a task in
+EM".
+
+The same actions are in the Shortcuts app. Adding works on a locked phone; the
+others ask you to unlock, because they read out your task names. Siri does not
+delete tasks.
+
+The actions talk to GitHub directly, using a copy of your token kept in the
+iPhone Keychain. They need a connection. The code is in
+`frontend/ios/App/App/SiriIntents.swift` and `TaskStore.swift`.
+
+In the simulator the actions run only if the app is signed with a developer
+team, not "Sign to Run Locally".

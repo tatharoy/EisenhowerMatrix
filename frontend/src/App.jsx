@@ -8,6 +8,7 @@ import {
   dueStatus,
 } from "./quadrants.js";
 import { playReminder } from "./sound.js";
+import { syncNotifications } from "./notifications.js";
 import NewTaskForm from "./components/NewTaskForm.jsx";
 import Inbox from "./components/Inbox.jsx";
 import Matrix from "./components/Matrix.jsx";
@@ -93,6 +94,13 @@ export default function App() {
     const id = setInterval(() => setNow(new Date()), 60 * 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Keep the iPhone's scheduled notifications in step with the tasks. Skipped
+  // after a failed load, so an offline start doesn't cancel them.
+  useEffect(() => {
+    if (needsSetup || loading || (error && tasks.length === 0)) return;
+    syncNotifications(tasks);
+  }, [needsSetup, loading, error, tasks, now]);
 
   // Reminder sound: plays every reminderIntervalMinutes while at least one
   // task is currently due today or overdue (dueStatus already accounts for

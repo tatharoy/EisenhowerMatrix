@@ -20,6 +20,23 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>EM</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>ee em</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Eisenhower</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>My Matrix</string>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

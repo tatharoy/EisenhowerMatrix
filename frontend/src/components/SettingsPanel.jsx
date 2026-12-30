@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SettingsIcon } from "../icons.jsx";
 import { playReminder } from "../sound.js";
 import { saveGithubConfig } from "../githubApi.js";
+import NotificationSettings from "./NotificationSettings.jsx";
 
 export default function SettingsPanel({ config, onSave }) {
   const [open, setOpen] = useState(false);
@@ -156,6 +157,8 @@ export default function SettingsPanel({ config, onSave }) {
             </>
           )}
 
+          {config.source === "github" && <NotificationSettings />}
+
           <div className="settings-title" style={{ marginTop: 14 }}>
             Reminder sound
           </div>
@@ -164,7 +167,14 @@ export default function SettingsPanel({ config, onSave }) {
             today or overdue.
           </div>
           <div className="settings-sound-row">
-            <select value={reminderSound} onChange={(e) => setReminderSound(e.target.value)}>
+            <select
+              value={reminderSound}
+              onChange={(e) => {
+                setReminderSound(e.target.value);
+                // The iPhone panel has no Save button, so save right away.
+                if (config.source === "github") onSave({ reminderSound: e.target.value });
+              }}
+            >
               <option value="none">Off</option>
               <option value="bell">Bell</option>
               <option value="alert">Urgent alert</option>
