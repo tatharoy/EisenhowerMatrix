@@ -10,23 +10,34 @@ enum GithubKeychain {
         kSecAttrAccount as String: "config",
     ]
 
-    static func save(_ config: GithubConfig?) {
-        SecItemDelete(query as CFDictionary)
-        guard let config, let data = try? JSONEncoder().encode(config) else { return }
-        var item = query
-        item[kSecValueData as String] = data
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(item as CFDictionary, nil)
+    /// Saves, or with nil removes, the settings. Returns false if the Keychain refused.
+    static func save(_ config: GithubConfig?) -> Bool {
+        guard let config else {
+            let status = SecItemDelete(query as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        guard let data = try? JSONEncoder().encode(config) else { return false }
+        let values: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        let status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+        if status != errSecItemNotFound { return status == errSecSuccess }
+        return SecItemAdd(query.merging(values) { _, new in new } as CFDictionary, nil) == errSecSuccess
     }
 
-    static func store() throws -> TaskStore {
+    static func load() -> GithubConfig? {
         var find = query
         find[kSecReturnData as String] = true
         var result: AnyObject?
         guard SecItemCopyMatching(find as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data,
-              let config = try? JSONDecoder().decode(GithubConfig.self, from: data)
-        else { throw StoreError.notConnected }
+              let data = result as? Data
+        else { return nil }
+        return try? JSONDecoder().decode(GithubConfig.self, from: data)
+    }
+
+    static func store() throws -> TaskStore {
+        guard let config = load() else { throw StoreError.notConnected }
         var store = TaskStore(config: config)
         #if targetEnvironment(simulator)
         // Lets the simulator run against a local fake GitHub.

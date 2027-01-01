@@ -22,12 +22,12 @@ export default function GitHubSetup({ onComplete }) {
       repoName: repoName.trim() || "MyTasksAndSchedules",
       branch: branch.trim() || "main",
     };
-    saveGithubConfig(cfg);
     try {
+      await saveGithubConfig(cfg);
       await githubApi.list();
       onComplete();
     } catch (err) {
-      saveGithubConfig(null);
+      await saveGithubConfig(null).catch(() => {});
       setError(
         err.status === 401
           ? "Token rejected (401). It may be mistyped or expired."
@@ -50,34 +50,48 @@ export default function GitHubSetup({ onComplete }) {
           </strong>
         </p>
 
-        <label style={styles.label}>
-          Personal Access Token
-          <input
-            type="password"
-            style={styles.input}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="github_pat_…"
-            autoCapitalize="none"
-            autoCorrect="off"
-          />
-          <span style={styles.hint}>
-            Create a fine-grained token at github.com/settings/personal-access-tokens
-            for this repo only, with <strong>Contents: Read and write</strong>
-          </span>
-        </label>
+        {/* A form with a username and a password field lets iOS offer an
+            entry saved in the Passwords app. */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            connect();
+          }}
+        >
+          <label style={styles.label}>
+            Repo owner (your GitHub username)
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              style={styles.input}
+              value={repoOwner}
+              onChange={(e) => setRepoOwner(e.target.value)}
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+          </label>
 
-        <label style={styles.label}>
-          Repo owner
-          <input
-            type="text"
-            style={styles.input}
-            value={repoOwner}
-            onChange={(e) => setRepoOwner(e.target.value)}
-            autoCapitalize="none"
-            autoCorrect="off"
-          />
-        </label>
+          <label style={styles.label}>
+            Personal Access Token
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              style={styles.input}
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="AutoFill from Passwords"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+            <span style={styles.hint}>
+              Save your token in the iPhone's Passwords app (website github.com), then tap this
+              field and choose it. It needs <strong>Contents: Read and write</strong> on this repo.
+              The app keeps it in the iPhone Keychain.
+            </span>
+          </label>
+        </form>
 
         <label style={styles.label}>
           Repo name
@@ -161,7 +175,7 @@ const styles = {
     padding: "9px 12px",
     borderRadius: 7,
     border: "1.5px solid #d0d0d0",
-    fontSize: 15,
+    fontSize: 16, // smaller makes iOS zoom in on focus
     outline: "none",
     color: "#1a1a1a",
     background: "#fafafa",

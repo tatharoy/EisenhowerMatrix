@@ -2,6 +2,8 @@ import { useState } from "react";
 import MicButton from "./MicButton.jsx";
 import TagPicker from "./TagPicker.jsx";
 import TimingPicker from "./TimingPicker.jsx";
+import QuadrantPicker from "./QuadrantPicker.jsx";
+import { flagsForQuadrant } from "../quadrants.js";
 
 export default function NewTaskForm({ onAdd, tags, onAddTag }) {
   const [title, setTitle] = useState("");
@@ -9,6 +11,7 @@ export default function NewTaskForm({ onAdd, tags, onAddTag }) {
   const [tagId, setTagId] = useState(null);
   const [timing, setTiming] = useState({ dueDate: null, recurrence: null });
   const [isFollowUp, setIsFollowUp] = useState(false);
+  const [box, setBox] = useState("inbox");
 
   function submit(e) {
     e.preventDefault();
@@ -20,12 +23,14 @@ export default function NewTaskForm({ onAdd, tags, onAddTag }) {
       dueDate: timing.dueDate,
       recurrence: timing.recurrence,
       isFollowUp,
+      ...flagsForQuadrant(box),
     });
     setTitle("");
     setNotes("");
     setTagId(null);
     setTiming({ dueDate: null, recurrence: null });
     setIsFollowUp(false);
+    setBox("inbox");
   }
 
   return (
@@ -46,6 +51,7 @@ export default function NewTaskForm({ onAdd, tags, onAddTag }) {
         />
       </div>
       <div className="new-task-row">
+        <QuadrantPicker value={box} onChange={setBox} />
         <TagPicker tags={tags} value={tagId} onChange={setTagId} onAddTag={onAddTag} />
         <TimingPicker value={timing} onChange={setTiming} />
         <label className="followup-checkbox-row">

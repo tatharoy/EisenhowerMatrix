@@ -1,46 +1,53 @@
-import { useState } from "react";
-import { getNotificationSettings, setNotificationSettings } from "../notifications.js";
+import { useEffect, useState } from "react";
+import { getAlertTime, setAlertTime, notificationPermission } from "../notifications.js";
+import { NativeBridge } from "../githubApi.js";
 
-// iPhone only. Changes apply immediately.
+// iPhone only. Notifications are switched on and off in iOS Settings.
 export default function NotificationSettings() {
-  const [settings, setSettings] = useState(getNotificationSettings);
-  const [refused, setRefused] = useState(false);
+  const [permission, setPermission] = useState(null);
+  const [time, setTime] = useState(getAlertTime);
 
-  async function change(patch) {
-    const ok = await setNotificationSettings(patch);
-    setRefused(!ok);
-    setSettings(getNotificationSettings());
-  }
+  useEffect(() => {
+    const check = () => notificationPermission().then(setPermission).catch(() => {});
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, []);
 
   return (
     <>
       <div className="settings-title" style={{ marginTop: 14 }}>
         Notifications
       </div>
+      <div className="settings-note">
+        {permission === "granted" ? "On" : permission ? "Off" : "Checking…"}. Turn them on or off,
+        and choose sounds and banners, in iPhone Settings.
+      </div>
+      <button type="button" className="ghost" onClick={() => NativeBridge.openNotificationSettings()}>
+        Open iPhone notification settings
+      </button>
       <label className="settings-checkbox-row">
+        Alert time for tasks without one
         <input
-          type="checkbox"
-          checked={settings.enabled}
-          onChange={(e) => change({ enabled: e.target.checked })}
+          type="time"
+          value={time}
+          onChange={(e) => {
+            if (!e.target.value) return;
+            setTime(e.target.value);
+            setAlertTime(e.target.value);
+          }}
         />
-        Notify me when tasks are due
       </label>
-      {settings.enabled && (
-        <label className="settings-checkbox-row">
-          Alert time
-          <input
-            type="time"
-            value={settings.time}
-            onChange={(e) => e.target.value && change({ time: e.target.value })}
-          />
-        </label>
-      )}
-      {refused && (
-        <div className="settings-note">
-          Notifications are blocked. Allow them in iPhone Settings → Notifications →
-          Eisenhower Matrix, then try again.
-        </div>
-      )}
+
+      <div className="settings-title" style={{ marginTop: 14 }}>
+        Voice input
+      </div>
+      <div className="settings-note">
+        Tap the mic once and allow access. You can change it later in iPhone Settings.
+      </div>
+      <button type="button" className="ghost" onClick={() => NativeBridge.openAppSettings()}>
+        Open iPhone settings for this app
+      </button>
     </>
   );
 }

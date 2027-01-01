@@ -82,23 +82,11 @@ npm run dist:mac                                # must be run ON a real Mac, unv
   not yet been confirmed on a real Windows machine** -- only in a Linux +
   Xvfb + dev-mode-Electron test. If the user reports it's still happening
   after installing the latest build, look here first.
-- **Microphone/voice input status is unresolved.** Two distinct possible
-  causes: (1) Electron blocks mic access by default unless a
-  `session.setPermissionRequestHandler` grants it -- this was missing and
-  has been added and confirmed to work (no `not-allowed` error). (2) The
-  Web Speech API's actual recognition backend requires signed Google API
-  keys that only official Chrome/Edge builds have -- Electron's bundled
-  Chromium likely lacks them. This is a well-documented Electron
-  limitation, **not fixable from this app's code** if it's actually what's
-  happening. Could not be conclusively tested from the sandbox (no real
-  mic, restricted network). **Status: waiting on the user to test the
-  latest build and report back whatever error text now shows** (errors
-  used to only appear in a hover tooltip -- just made them show inline, as
-  visible red text, specifically so the next report would be diagnosable).
-  If it's still broken, the real fix is swapping the browser's built-in
-  speech recognition for a cloud STT service (Azure Speech, etc.) called
-  from the backend -- a genuinely bigger, separate piece of work requiring
-  an API key/account, not yet started.
+- **Voice input**: Electron's Web Speech API can't reach Google's backend
+  (no API keys; shows a "network" error), so Mac and iPhone use Apple's Speech
+  framework instead. `frontend/ios/App/App/SpeechListener.swift` is shared by
+  the iOS plugin and the Mac helper in `electron/speech/`. Windows still has
+  the network error.
 - **No auto-update wired up.** User explicitly said "that's enough for
   now" when offered `electron-updater` + GitHub Releases. Current flow is:
   rebuild `electron-builder --win`, hand over the new installer, user runs

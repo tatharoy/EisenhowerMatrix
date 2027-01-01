@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, session } = require("electron");
+const { app, BrowserWindow, Tray, Menu, nativeImage, session, ipcMain } = require("electron");
+const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
@@ -102,6 +103,7 @@ if (!gotLock) {
       show: false,
       icon: path.join(__dirname, "assets", "icon-256.png"),
       webPreferences: {
+        preload: path.join(__dirname, "preload.js"),
         contextIsolation: true,
         nodeIntegration: false,
       },
@@ -153,6 +155,35 @@ if (!gotLock) {
     );
     tray.on("click", showOrCreateWindow);
   }
+
+  // Mac voice input: one helper process per phrase.
+  let speech = null;
+  const speechHelper = app.isPackaged
+    ? path.join(process.resourcesPath, "speech-helper")
+    : path.join(__dirname, "speech", "bin", "speech-helper");
+
+  ipcMain.handle("speech:start", () => {
+    if (speech) return { error: "busy" };
+    return new Promise((resolve) => {
+      let out = "";
+      const child = spawn(speechHelper, [], { stdio: ["pipe", "pipe", "ignore"] });
+      speech = child;
+      const done = (reply) => {
+        if (speech === child) speech = null;
+        resolve(reply);
+      };
+      child.stdout.on("data", (chunk) => (out += chunk));
+      child.on("error", () => done({ error: "service-not-allowed" }));
+      child.on("close", () => {
+        try {
+          done(JSON.parse(out));
+        } catch {
+          done({ error: "service-not-allowed" });
+        }
+      });
+    });
+  });
+  ipcMain.on("speech:stop", () => speech?.stdin.write("stop\n"));
 
   app.on("second-instance", showOrCreateWindow);
 

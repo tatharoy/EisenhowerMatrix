@@ -165,33 +165,14 @@ npx electron-builder --win "-c.directories.output=$env:TEMP\eisenhower-dist"
 
 ### Voice input in the desktop app
 
-Electron explicitly grants microphone access now (`main.js` sets a
-permission handler for it) -- without that, the mic button would silently
-fail to even prompt, regardless of anything in the page's own code.
+On a Mac the mic button uses Apple's speech recognition, through a small Swift
+helper (`electron/speech/`) that `npm run dist:mac` builds; it needs Xcode. For
+`npm start`, run `npm run build:speech` once. The first use asks for Speech
+Recognition and Microphone access (System Settings -> Privacy & Security).
 
-That said, there's a second, deeper issue this fix can't guarantee away:
-the Web Speech API's actual speech-to-text recognition runs through a
-Google backend that official Chrome/Edge builds reach using signed,
-proprietary API keys -- Electron's bundled Chromium doesn't include those
-keys. This is a documented Electron limitation, not something fixable
-from application code. **If voice input still doesn't work in the desktop
-app after this fix, that's very likely why**, and the real fix at that
-point is swapping the browser's built-in speech recognition for a cloud
-speech-to-text service (e.g. Azure Speech) called from the backend instead
--- a bigger, separate change from anything here. The standalone
-`start.bat`/`start.sh` version (running in your actual Chrome/Edge, not
-Electron) doesn't have this problem at all, since it's using a real
-browser's speech backend the whole time.
-
-If you ever build this yourself on Linux (rather than Windows) like I did,
-electron-builder needs Wine to embed the icon/version info into the `.exe`:
-```bash
-sudo dpkg --add-architecture i386
-sudo apt-get update
-sudo apt-get install --no-install-recommends wine64 wine32:i386
-sudo ln -sf /usr/lib/wine/wine64 /usr/local/bin/wine
-```
-Building directly on Windows doesn't need any of this.
+On Windows the button still relies on Chromium's Web Speech API, which Electron
+can't use: it lacks the Google keys that Chrome and Edge have, so expect a
+network error there. Windows' own dictation (Win+H) works in the title field.
 
 ### macOS
 

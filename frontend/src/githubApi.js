@@ -1,6 +1,6 @@
 import { registerPlugin } from "@capacitor/core";
 
-const SiriBridge = registerPlugin("SiriBridge");
+export const NativeBridge = registerPlugin("SiriBridge");
 
 // GitHub REST API adapter for iOS/Capacitor mode.
 // Replaces the localhost:4000 Express backend when running as a native app.
@@ -9,37 +9,53 @@ const SiriBridge = registerPlugin("SiriBridge");
 
 const CFG_KEY = "gh_cfg";
 
-// Siri actions run natively, so they need their own copy of the settings.
-function shareWithSiri(cfg) {
-  if (!window.Capacitor?.isNativePlatform?.()) return;
-  SiriBridge.setConfig(cfg || {}).catch((err) => console.warn("siri:", err.message));
+const isNative = () => !!window.Capacitor?.isNativePlatform?.();
+
+// On iPhone the settings, token included, are stored only in the Keychain
+// (which the Siri actions read too). They are held here while the app runs.
+let current = null;
+
+// Call once before the first render.
+export async function loadGithubConfig() {
+  let stored = null;
+  try {
+    stored = JSON.parse(localStorage.getItem(CFG_KEY));
+  } catch {
+    // unreadable: treat as not set up
+  }
+  if (!isNative()) {
+    current = stored;
+  } else if (stored?.token) {
+    // Saved by an earlier version: move it into the Keychain.
+    current = stored;
+    await saveGithubConfig(stored);
+  } else {
+    const saved = await NativeBridge.getConfig();
+    current = saved.token ? saved : null;
+  }
 }
 
 export function getGithubConfig() {
-  try {
-    const raw = localStorage.getItem(CFG_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+  return current;
 }
 
-export function saveGithubConfig(cfg) {
-  if (!cfg) {
+export async function saveGithubConfig(cfg) {
+  if (isNative()) {
+    // Throws if the Keychain refuses, leaving any earlier copy in place.
+    await NativeBridge.setConfig(cfg || {});
     localStorage.removeItem(CFG_KEY);
-  } else {
+  } else if (cfg) {
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  } else {
+    localStorage.removeItem(CFG_KEY);
   }
-  shareWithSiri(cfg);
+  current = cfg;
 }
 
 export function isGithubConfigured() {
   const c = getGithubConfig();
   return !!(c && c.token && c.repoOwner && c.repoName);
 }
-
-// Covers settings saved before Siri support existed.
-if (typeof window !== "undefined" && getGithubConfig()) shareWithSiri(getGithubConfig());
 
 // --- base64 helpers (TextEncoder handles full unicode) ---
 
@@ -161,7 +177,7 @@ export const githubApi = {
     return ghGet(cfg, "tasks.json").then(({ content }) => taskList(content));
   },
 
-  create({ title, notes, tagId, dueDate, recurrence, isFollowUp }) {
+  create({ title, notes, tagId, dueDate, recurrence, isFollowUp, urgent, important }) {
     const newTask = {
       id: crypto.randomUUID(),
       title,
@@ -174,8 +190,8 @@ export const githubApi = {
       isFollowUp: !!isFollowUp,
       followUpComments: [],
       completionComment: null,
-      urgent: null,
-      important: null,
+      urgent: urgent ?? null,
+      important: important ?? null,
       completed: false,
       createdAt: new Date().toISOString(),
       completedAt: null,

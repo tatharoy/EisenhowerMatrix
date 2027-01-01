@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { NativeBridge } from "./githubApi.js";
+import { isCapacitorNative } from "./api.js";
 
-// Wraps the browser's native SpeechRecognition (Web Speech API).
-// Supported in Chrome and Edge; not in Firefox, partial in Safari.
+// Apple's speech recognition, where the app can reach it: natively on iPhone,
+// and through the Electron preload script on the Mac.
+function nativeRecognizer() {
+  if (isCapacitorNative()) {
+    return { start: () => NativeBridge.startSpeech(), stop: () => NativeBridge.stopSpeech() };
+  }
+  return window.nativeSpeech || null;
+}
+
+// Uses the native recognizer above, otherwise the browser's Web Speech API
+// (Chrome and Edge; not Firefox, partial in Safari).
 //
 // This hook is the seam between the UI and the speech backend. If voice
 // input ever needs to move to a server-side service (e.g. Azure Speech),
@@ -14,6 +25,11 @@ export function useSpeech() {
   const recognitionRef = useRef(null);
 
   useEffect(() => {
+    if (nativeRecognizer()) {
+      setSupported(true);
+      // Don't leave the microphone on if the button goes away.
+      return () => nativeRecognizer().stop();
+    }
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -55,6 +71,21 @@ export function useSpeech() {
   }, []);
 
   const start = useCallback(() => {
+    const native = nativeRecognizer();
+    if (native) {
+      setError(null);
+      setTranscript("");
+      setListening(true);
+      native
+        .start()
+        .then(({ text, error }) => {
+          if (text) setTranscript(text);
+          else if (error && error !== "busy") setError(error);
+        })
+        .catch(() => setError("service-not-allowed"))
+        .finally(() => setListening(false));
+      return;
+    }
     if (!recognitionRef.current) return;
     setError(null);
     setTranscript("");
@@ -67,6 +98,8 @@ export function useSpeech() {
   }, []);
 
   const stop = useCallback(() => {
+    // Native: stays "listening" until the text comes back.
+    if (nativeRecognizer()) return void nativeRecognizer().stop();
     recognitionRef.current?.stop();
     setListening(false);
   }, []);

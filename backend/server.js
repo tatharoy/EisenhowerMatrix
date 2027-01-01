@@ -214,6 +214,8 @@ app.post("/api/tasks", (req, res) => {
     dueDate = null,
     recurrence = null,
     isFollowUp = false,
+    urgent = null,
+    important = null,
   } = req.body || {};
   if (!title || !title.trim()) {
     return res.status(400).json({ error: "title is required" });
@@ -235,7 +237,10 @@ app.post("/api/tasks", (req, res) => {
       .status(400)
       .json({ error: "a task can have a due date or a repeat schedule, not both" });
   }
-  res.status(201).json(repo.create({ title, notes, tagId, dueDate, recurrence, isFollowUp }));
+  if (!validFlag(urgent) || !validFlag(important)) {
+    return res.status(400).json({ error: "urgent and important must be true, false, or null" });
+  }
+  res.status(201).json(repo.create({ title, notes, tagId, dueDate, recurrence, isFollowUp, urgent, important }));
   maybeSyncGit();
 });
 

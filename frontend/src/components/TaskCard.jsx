@@ -10,10 +10,12 @@ import {
   getFollowUpComments,
   isMultiTimeTask,
   isSlotDoneToday,
+  quadrantKey,
 } from "../quadrants.js";
 import FollowUpCommentForm from "./FollowUpCommentForm.jsx";
 import TagPicker from "./TagPicker.jsx";
 import TimingPicker from "./TimingPicker.jsx";
+import QuadrantPicker from "./QuadrantPicker.jsx";
 
 // notesMode: "inline" (always visible under the title, used in Inbox) or
 // "hover" (revealed as a tooltip on hover, used inside the 4 quadrants).
@@ -39,6 +41,7 @@ export default function TaskCard({
     dueDate: task.dueDate,
     recurrence: task.recurrence,
   });
+  const [draftBox, setDraftBox] = useState(quadrantKey(task));
   const [titleError, setTitleError] = useState(false);
   const [addingFollowUp, setAddingFollowUp] = useState(false);
   const [showAllComments, setShowAllComments] = useState(false);
@@ -73,6 +76,7 @@ export default function TaskCard({
     setDraftNotes(task.notes || "");
     setDraftTagId(task.tagId);
     setDraftTiming({ dueDate: task.dueDate, recurrence: task.recurrence });
+    setDraftBox(quadrantKey(task));
     setTitleError(false);
     setEditing(true);
   }
@@ -84,7 +88,7 @@ export default function TaskCard({
       setTitleError(true);
       return;
     }
-    onEdit(trimmed, draftNotes.trim(), draftTagId, draftTiming.dueDate, draftTiming.recurrence);
+    onEdit(trimmed, draftNotes.trim(), draftTagId, draftTiming.dueDate, draftTiming.recurrence, draftBox);
     setEditing(false);
   }
 
@@ -117,6 +121,7 @@ export default function TaskCard({
               onChange={(e) => setDraftNotes(e.target.value)}
             />
             <div className="edit-task-row">
+              <QuadrantPicker value={draftBox} onChange={setDraftBox} />
               <TagPicker tags={tags} value={draftTagId} onChange={setDraftTagId} onAddTag={onAddTag} />
               <TimingPicker value={draftTiming} onChange={setDraftTiming} />
             </div>

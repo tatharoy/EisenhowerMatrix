@@ -68,8 +68,8 @@ export default function SettingsPanel({ config, onSave }) {
                 <button
                   type="button"
                   className="ghost"
-                  onClick={() => {
-                    saveGithubConfig(null);
+                  onClick={async () => {
+                    await saveGithubConfig(null);
                     window.location.reload();
                   }}
                 >
@@ -159,30 +159,31 @@ export default function SettingsPanel({ config, onSave }) {
 
           {config.source === "github" && <NotificationSettings />}
 
-          <div className="settings-title" style={{ marginTop: 14 }}>
-            Reminder sound
-          </div>
-          <div className="settings-note">
-            Plays every {config.reminderIntervalMinutes || 30} min while any task is due
-            today or overdue.
-          </div>
-          <div className="settings-sound-row">
-            <select
-              value={reminderSound}
-              onChange={(e) => {
-                setReminderSound(e.target.value);
-                // The iPhone panel has no Save button, so save right away.
-                if (config.source === "github") onSave({ reminderSound: e.target.value });
-              }}
-            >
-              <option value="none">Off</option>
-              <option value="bell">Bell</option>
-              <option value="alert">Urgent alert</option>
-            </select>
-            <button type="button" className="ghost" onClick={() => playReminder(reminderSound)}>
-              Test
-            </button>
-          </div>
+          {/* The iPhone uses notifications instead. */}
+          {config.source !== "github" && (
+            <>
+            <div className="settings-title" style={{ marginTop: 14 }}>
+              Reminder sound
+            </div>
+            <div className="settings-note">
+              Plays every {config.reminderIntervalMinutes || 30} min while any task is due
+              today or overdue.
+            </div>
+            <div className="settings-sound-row">
+              <select
+                value={reminderSound}
+                onChange={(e) => setReminderSound(e.target.value)}
+              >
+                <option value="none">Off</option>
+                <option value="bell">Bell</option>
+                <option value="alert">Urgent alert</option>
+              </select>
+              <button type="button" className="ghost" onClick={() => playReminder(reminderSound)}>
+                Test
+              </button>
+            </div>
+            </>
+          )}
 
           {config.source !== "github" && (
             <>

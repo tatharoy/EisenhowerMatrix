@@ -7,8 +7,9 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "build:speech": "sh speech/build.sh",
     "dist:win": "electron-builder --win",
-    "dist:mac": "electron-builder --mac"
+    "dist:mac": "sh speech/build.sh && electron-builder --mac"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -18,7 +19,8 @@
     "appId": "com.tathas.schedule",
     "productName": "Eisenhower Matrix",
     "asar": true,
-    "files": ["main.js", "assets/**/*"],
+    "afterPack": "./sign-adhoc.js",
+    "files": ["main.js", "preload.js", "assets/**/*"],
     "extraResources": [
       { "from": "../backend", "to": "backend", "filter": ["**/*", "!data/**"] },
       { "from": "../frontend/dist", "to": "frontend/dist" }
@@ -37,6 +39,11 @@
       "identity": null,
       "target": ["dmg"],
       "icon": "assets/icon.png",
+      "extraResources": [{ "from": "speech/bin/speech-helper", "to": "speech-helper" }],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Used to add a task by voice.",
+        "NSSpeechRecognitionUsageDescription": "Used to turn your voice into a task title."
+      },
       "category": "public.app-category.productivity"
     }
   }

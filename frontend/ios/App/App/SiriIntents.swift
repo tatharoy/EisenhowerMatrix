@@ -50,21 +50,20 @@ struct AddTaskIntent: AppIntent {
 
     @Parameter(title: "Title", requestValueDialog: "What's the task?")
     var taskTitle: String
-    @Parameter(title: "Box")
-    var box: QuadrantOption?
+    @Parameter(title: "Box", requestValueDialog: "Which box: Do, Schedule, Delegate, Eliminate, or Inbox?")
+    var box: QuadrantOption
     @Parameter(title: "Due date")
     var due: Date?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Add \(\.$taskTitle)") {
-            \.$box
+        Summary("Add \(\.$taskTitle) to \(\.$box)") {
             \.$due
         }
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await GithubKeychain.store().add(title: taskTitle, quadrant: box?.rawValue, due: due)
-        return .result(dialog: "Added \(taskTitle).")
+        try await GithubKeychain.store().add(title: taskTitle, quadrant: box.rawValue, due: due)
+        return .result(dialog: "Added \(taskTitle) to \(box.rawValue).")
     }
 }
 
@@ -152,7 +151,7 @@ struct RenameTaskIntent: AppIntent {
 struct EisenhowerShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddTaskIntent(),
-                    phrases: ["Add a task in \(.applicationName)", "Add a task to \(.applicationName)", "New \(.applicationName) task"],
+                    phrases: ["Add a task in \(.applicationName)", "Add a task to \(.applicationName)", "New \(.applicationName) task", "Add a \(\.$box) task in \(.applicationName)"],
                     shortTitle: "Add Task", systemImageName: "plus.circle")
         AppShortcut(intent: CompleteTaskIntent(),
                     phrases: ["Complete a task in \(.applicationName)", "Complete \(\.$task) in \(.applicationName)"],

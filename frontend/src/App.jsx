@@ -110,6 +110,7 @@ export default function App() {
   // fire on every 60s "now" tick -- only once the interval has elapsed.
   const lastAlertAtRef = useRef(0);
   useEffect(() => {
+    if (isCapacitorNative()) return; // iPhone notifications do this
     if (!config.reminderSound || config.reminderSound === "none") return;
     const anyDue = tasks.some(
       (t) => (t.recurrence || !t.completed) && dueStatus(t, now) !== null
@@ -130,6 +131,7 @@ export default function App() {
   // since this only matters while the tab is open anyway.
   const alertedSlotsRef = useRef(new Set());
   useEffect(() => {
+    if (isCapacitorNative()) return;
     if (!config.reminderSound || config.reminderSound === "none") return;
     const nowStr = toDateStr(now);
     const nowHM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -147,9 +149,9 @@ export default function App() {
     });
   }, [now, tasks, config.reminderSound]);
 
-  async function addTask({ title, notes, tagId, dueDate, recurrence, isFollowUp }) {
+  async function addTask({ title, notes, tagId, dueDate, recurrence, isFollowUp, urgent, important }) {
     try {
-      const created = await api.create({ title, notes, tagId, dueDate, recurrence, isFollowUp });
+      const created = await api.create({ title, notes, tagId, dueDate, recurrence, isFollowUp, urgent, important });
       setTasks((t) => [...t, created]);
     } catch {
       setError("Failed to create task.");
@@ -237,12 +239,13 @@ export default function App() {
   // enforced client-side there, not by the backend. Covers title, notes,
   // tag, due date, and recurrence all together, since due date/recurrence
   // are mutually exclusive and need to change as a pair.
-  async function editTask(task, title, notes, tagId, dueDate, recurrence) {
+  async function editTask(task, title, notes, tagId, dueDate, recurrence, box) {
+    const patch = { title, notes, tagId, dueDate, recurrence, ...flagsForQuadrant(box) };
     setTasks((ts) =>
-      ts.map((t) => (t.id === task.id ? { ...t, title, notes, tagId, dueDate, recurrence } : t))
+      ts.map((t) => (t.id === task.id ? { ...t, ...patch } : t))
     );
     try {
-      await api.update(task.id, { title, notes, tagId, dueDate, recurrence });
+      await api.update(task.id, patch);
     } catch {
       setError("Failed to update task.");
     }

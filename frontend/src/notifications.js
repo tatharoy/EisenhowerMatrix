@@ -1,5 +1,6 @@
 // iPhone local notifications. The phone schedules them itself, so there is no
-// server. The whole set is rebuilt whenever the tasks or the settings change.
+// server. Whether they are shown is decided in iOS Settings, not in the app.
+// The whole set is rebuilt whenever the tasks or the alert time change.
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { isCapacitorNative } from "./api.js";
 import {
@@ -13,11 +14,8 @@ import {
 const MAX_PENDING = 60;
 const DAYS_AHEAD = 60;
 
-export function getNotificationSettings() {
-  return {
-    enabled: localStorage.getItem("ios_notify") === "1",
-    time: localStorage.getItem("ios_notify_time") || "09:00",
-  };
+export function getAlertTime() {
+  return localStorage.getItem("ios_notify_time") || "09:00";
 }
 
 function atTime(day, hhmm) {
@@ -65,12 +63,12 @@ let scheduledSignature = null;
 let queue = Promise.resolve();
 
 async function rebuild(force) {
-  const { enabled, time } = getNotificationSettings();
-  // Settings can change before the tasks have loaded; wait for them.
-  if (enabled && !latestTasks) return;
+  if (!latestTasks) return; // not loaded yet
 
-  const allowed = enabled && (await LocalNotifications.checkPermissions()).display === "granted";
-  const list = allowed ? upcomingNotifications(latestTasks, new Date(), time) : [];
+  let { display } = await LocalNotifications.checkPermissions();
+  // Ask once; after that it is changed in iOS Settings.
+  if (display.startsWith("prompt")) ({ display } = await LocalNotifications.requestPermissions());
+  const list = display === "granted" ? upcomingNotifications(latestTasks, new Date(), getAlertTime()) : [];
   const signature = JSON.stringify(list);
   if (!force && signature === scheduledSignature) return;
 
@@ -84,6 +82,7 @@ async function rebuild(force) {
         id: i + 1,
         title,
         body,
+        sound: "default",
         schedule: { at, allowWhileIdle: true },
       })),
     });
@@ -99,15 +98,18 @@ export function syncNotifications(tasks, { force = false } = {}) {
   return queue;
 }
 
-// Returns false if iOS permission was refused.
-export async function setNotificationSettings({ enabled, time }) {
-  if (enabled !== undefined) {
-    if (enabled && (await LocalNotifications.requestPermissions()).display !== "granted") {
-      return false;
-    }
-    localStorage.setItem("ios_notify", enabled ? "1" : "0");
-  }
-  if (time) localStorage.setItem("ios_notify_time", time);
-  await syncNotifications(null, { force: true });
-  return true;
+export async function notificationPermission() {
+  return (await LocalNotifications.checkPermissions()).display;
+}
+
+export function setAlertTime(time) {
+  localStorage.setItem("ios_notify_time", time);
+  return syncNotifications(null, { force: true });
+}
+
+// Permission may have changed in iOS Settings while the app was away.
+if (typeof document !== "undefined" && isCapacitorNative()) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncNotifications(null, { force: true });
+  });
 }

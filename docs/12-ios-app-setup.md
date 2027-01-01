@@ -74,7 +74,7 @@ depends on files in `frontend/node_modules`.
 1. In Xcode's left panel, click the top **App** item.
 2. Under **Targets**, select **App**, then open **Signing & Capabilities**.
 3. Tick **Automatically manage signing** and choose your developer team.
-4. Leave **Bundle Identifier** as `com.tathas.schedule`. If Xcode says it is
+4. Leave **Bundle Identifier** as `com.tatharoy.eisenhower`. If Xcode says it is
    unavailable, change it to something unique, such as
    `com.<yourname>.eisenhower`.
 
@@ -98,26 +98,38 @@ installed this way runs for up to a year; rebuild to renew it.
 
 ## Part 8: Connect the app
 
-On the first launch, fill in the setup screen:
+First save the token in the iPhone's **Passwords** app (iOS 18 or later; on
+earlier versions, **Settings -> Passwords**): tap **+**, set the website to
+`github.com`, the user name to `tatharoy`, and the password to the token from
+Part 2. If you already have a `github.com` entry for signing in, leave it and
+give this one a recognisable title.
+
+Then open the app, tap the token field, tap the key or **Passwords** button
+above the keyboard, and choose that entry. Check the other fields:
 
 | Field | Value |
 |---|---|
-| Personal Access Token | the token from Part 2 |
 | Repo owner | `tatharoy` |
 | Repo name | `MyTasksAndSchedules` |
 | Branch | `main` |
 
-Tap **Connect & Sync**.
+Tap **Connect & Sync**. The app keeps the token in the iPhone Keychain, where
+the Siri actions also read it. It does not follow later changes to the
+Passwords entry: after renewing the token, use **Re-configure token / repo**
+under the gear.
 
 Then add a test task and check that a commit appears in the data repo on GitHub.
 
-To move a task between boxes, press and hold it, then drag.
+Choose a task's box from the menu when you create or edit it. Press and hold
+dragging also works.
 
 ## Notifications
 
-Open Settings (the gear), tick **Notify me when tasks are due**, and allow
-notifications when iOS asks. Tasks with a due date or a repeat day alert at the
-**Alert time** you set; daily tasks with their own times alert at those times.
+The app asks for permission the first time it loads your tasks. After that, turn
+notifications on or off, and choose sounds and banners, in **iPhone Settings ->
+Notifications -> Eisenhower Matrix** (the gear in the app has a button for it).
+Tasks with a due date or a repeat day alert at the **Alert time** set under the
+gear; daily tasks with their own times alert at those times.
 
 The phone schedules the alerts itself, at most 60 ahead. Changes made on your
 computer are picked up the next time you open the app.
@@ -160,9 +172,12 @@ Press **Cmd+R**. The new build replaces the old one and keeps your settings.
 | Repo not found (404) | Check owner and repo name, that the token includes that repo, and that `tasks.json` exists |
 | Save fails with 403 | The token needs **Contents: Read and write** |
 
-To add tasks by voice for now, use the microphone on the iOS keyboard. Don't
-rely on the in-app mic button: the iOS project declares no microphone or speech
-permission.
+## Voice input
+
+Tap the mic beside the title field and speak; a short pause ends it. The first
+time, allow **Speech Recognition** and **Microphone**. To change that later, use
+**Open iPhone settings for this app** under the gear. It uses Apple's speech
+recognition (English, US), which may send the audio to Apple.
 
 ## Siri
 
@@ -171,7 +186,8 @@ say:
 
 | Say | Then Siri asks |
 |---|---|
-| "Add a task in Eisenhower Matrix" | the title |
+| "Add a task in Eisenhower Matrix" | the title, which box |
+| "Add a Schedule task in Eisenhower Matrix" | the title |
 | "Complete a task in Eisenhower Matrix" | which task |
 | "Move a task in Eisenhower Matrix" | which task, which box |
 | "Set a due date in Eisenhower Matrix" | which task, what date |
@@ -185,8 +201,8 @@ The same actions are in the Shortcuts app. Adding works on a locked phone; the
 others ask you to unlock, because they read out your task names. Siri does not
 delete tasks.
 
-The actions talk to GitHub directly, using a copy of your token kept in the
-iPhone Keychain. They need a connection. The code is in
+The actions talk to GitHub directly, using the token kept in the iPhone
+Keychain. They need a connection. The code is in
 `frontend/ios/App/App/SiriIntents.swift` and `TaskStore.swift`.
 
 In the simulator the actions run only if the app is signed with a developer

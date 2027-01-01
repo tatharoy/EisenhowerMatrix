@@ -49,7 +49,7 @@ class FileRepository {
     return this._read().tasks;
   }
 
-  create({ title, notes = "", tagId = null, dueDate = null, recurrence = null, isFollowUp = false }) {
+  create({ title, notes = "", tagId = null, dueDate = null, recurrence = null, isFollowUp = false, urgent = null, important = null }) {
     const db = this._read();
     const task = {
       id: crypto.randomUUID(),
@@ -65,8 +65,8 @@ class FileRepository {
       isFollowUp: !!isFollowUp, // flags this task as supporting follow-up updates
       followUpComments: [], // [{ comment, at }], appended via appendFollowUpComment()
       completionComment: null, // legacy single-comment field, kept readable for old tasks
-      urgent: null, // null = unplaced (inbox)
-      important: null, // null = unplaced (inbox)
+      urgent, // null = unplaced (inbox)
+      important, // null = unplaced (inbox)
       completed: false,
       createdAt: new Date().toISOString(),
       completedAt: null,

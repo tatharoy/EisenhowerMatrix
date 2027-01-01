@@ -6,7 +6,7 @@ function describeSpeechError(code) {
   switch (code) {
     case "not-allowed":
     case "permission-denied":
-      return "Microphone access was blocked -- check your permissions.";
+      return "Allow Microphone and Speech Recognition for this app in Settings, then try again.";
     case "audio-capture":
       return "No microphone was found.";
     case "network":

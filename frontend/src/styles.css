@@ -917,3 +917,13 @@ header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
   .matrix { grid-template-columns: minmax(0, 1fr); }
   .axis-top, .axis-side { display: none; }
 }
+
+/* iOS zooms the page when a field with text under 16px is focused, and stays
+   zoomed, which leaves the screen scrolling sideways. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

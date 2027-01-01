@@ -16,12 +16,14 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		7F464B00A12AC5B9F37DDD76 /* SpeechListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0664D703C3E8533ABCE15DAA /* SpeechListener.swift */; };
 		95A4352D9495F45EE641F571 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7531B98842176723C05B58DC /* MainViewController.swift */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		B6D1DD890245EE07834D7967 /* GithubKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5352EF58F4EE8120976C85E2 /* GithubKeychain.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0664D703C3E8533ABCE15DAA /* SpeechListener.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeechListener.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +95,7 @@
 				5352EF58F4EE8120976C85E2 /* GithubKeychain.swift */,
 				7531B98842176723C05B58DC /* MainViewController.swift */,
 				C79F06D809C6E1BB6D7C78D2 /* SiriIntents.swift */,
+				0664D703C3E8533ABCE15DAA /* SpeechListener.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -224,6 +227,7 @@
 				B6D1DD890245EE07834D7967 /* GithubKeychain.swift in Sources */,
 				95A4352D9495F45EE641F571 /* MainViewController.swift in Sources */,
 				26D9512099299A0E37A17863 /* SiriIntents.swift in Sources */,
+				7F464B00A12AC5B9F37DDD76 /* SpeechListener.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -363,12 +367,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U85VUTVD5X;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
-				PRODUCT_BUNDLE_IDENTIFIER = com.tathas.schedule;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tatharoy.eisenhower;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -383,11 +388,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U85VUTVD5X;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.tathas.schedule;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tatharoy.eisenhower;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;

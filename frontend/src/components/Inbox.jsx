@@ -32,8 +32,8 @@ export default function Inbox({ tasks, dragOver, onDragOver, onDragLeave, onDrop
               onDelete={() => onDelete(task.id)}
               onToggleFollowUp={() => onToggleFollowUp(task)}
               onAddFollowUpComment={(comment) => onAddFollowUpComment(task, comment)}
-              onEdit={(title, notes, tagId, dueDate, recurrence) =>
-                onEdit(task, title, notes, tagId, dueDate, recurrence)
+              onEdit={(title, notes, tagId, dueDate, recurrence, box) =>
+                onEdit(task, title, notes, tagId, dueDate, recurrence, box)
               }
             />
           </div>

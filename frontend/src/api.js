@@ -25,7 +25,7 @@ async function toJson(res) {
 const webApi = {
   list: () => fetch(TASKS).then(toJson),
 
-  create: ({ title, notes, tagId, dueDate, recurrence, isFollowUp }) =>
+  create: ({ title, notes, tagId, dueDate, recurrence, isFollowUp, urgent, important }) =>
     fetch(TASKS, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -36,6 +36,8 @@ const webApi = {
         dueDate: dueDate ?? null,
         recurrence: recurrence ?? null,
         isFollowUp: !!isFollowUp,
+        urgent: urgent ?? null,
+        important: important ?? null,
       }),
     }).then(toJson),
 
